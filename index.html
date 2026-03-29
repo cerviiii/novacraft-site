@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaCraft</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top, #1a0000, #000000);
+      color: white;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 30px;
+    }
+
+    header img {
+      width: 160px;
+      filter: drop-shadow(0 0 20px red);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      margin-top: 15px;
+      font-size: 2.8rem;
+      color: red;
+      text-shadow: 0 0 15px rgba(255,0,0,0.7);
+    }
+
+    .ip-box {
+      margin-top: 15px;
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid red;
+      border-radius: 30px;
+      background: rgba(255,0,0,0.1);
+      cursor: pointer;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: #111;
+      border-radius: 20px;
+      padding: 30px;
+      width: 300px;
+      border: 1px solid #333;
+      box-shadow: 0 0 25px rgba(255,0,0,0.2);
+      text-align: center;
+    }
+
+    .rank { color: red; font-size: 1.8rem; }
+    .price { margin: 10px 0; }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      background: red;
+      color: black;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .cart {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #111;
+      padding: 15px;
+      border: 1px solid red;
+      border-radius: 15px;
+      width: 220px;
+      box-shadow: 0 0 20px rgba(255,0,0,0.5);
+    }
+
+    .cart h3 { margin: 0 0 10px; }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #888;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #111;
+      padding: 30px;
+      border-radius: 20px;
+      border: 1px solid red;
+      text-align: center;
+    }
+
+    input {
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: none;
+      width: 80%;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png">
+  <h1>NovaCraft</h1>
+  <div class="ip-box" onclick="copyIP()">novacraft.ititan.org</div>
+</header>
+
+<div class="cart">
+  <h3>🛒 Coș</h3>
+  <div id="cart-items">Gol</div>
+  <p>Total: <span id="total">0€</span></p>
+  <button onclick="openCheckout()">Plătește</button>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="rank">SUPREME</div>
+    <div class="price">5€</div>
+    <button onclick="addToCart('SUPREME',5)">Cumpără</button>
+  </div>
+
+  <div class="card">
+    <div class="rank">ULTRA</div>
+    <div class="price">2€</div>
+    <button onclick="addToCart('ULTRA',2)">Cumpără</button>
+  </div>
+
+</div>
+
+<div class="modal" id="checkout-modal">
+  <div class="modal-content">
+    <h2>Finalizează comanda</h2>
+    <input id="mc-user" placeholder="Username Minecraft"><br>
+    <button onclick="checkout('revolut')">Revolut</button>
+    <button onclick="checkout('discord')">Discord (Paysafe)</button>
+  </div>
+</div>
+
+<footer>
+  Plată prin Revolut 💳 | Rankurile sunt permanente după wipe
+</footer>
+
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({name, price});
+  updateCart();
+}
+
+function updateCart() {
+  let items = document.getElementById("cart-items");
+  let total = 0;
+
+  if(cart.length === 0){
+    items.innerHTML = "Gol";
+  } else {
+    items.innerHTML = cart.map(i => i.name).join("<br>");
+  }
+
+  cart.forEach(i => total += i.price);
+  document.getElementById("total").innerText = total + "€";
+}
+
+function openCheckout(){
+  if(cart.length === 0){
+    alert("Coșul este gol!");
+    return;
+  }
+  document.getElementById("checkout-modal").style.display = "flex";
+}
+
+function checkout(method){
+  let username = document.getElementById("mc-user").value;
+
+  if(!username){
+    alert("Introdu username Minecraft!");
+    return;
+  }
+
+  let total = cart.reduce((sum, i) => sum + i.price, 0);
+
+  if(method === 'revolut'){
+    window.open(`https://revolut.me/cervi0/${total}`, '_blank');
+  } else {
+    // Discord direct către user real (ID setat)
+    window.open("https://discord.com/users/987654321098765432", '_blank');
+  }
+
+  setTimeout(() => {
+    alert(`✅ Comandă completată!\nUser: ${username}\nTotal: ${total}€`);
+    cart = [];
+    updateCart();
+    document.getElementById("checkout-modal").style.display = "none";
+  }, 1500);
+}
+
+function copyIP() {
+  navigator.clipboard.writeText("novacraft.ititan.org");
+  alert("IP copiat!");
+}
+</script>
+
+</body>
+</html>
+
+      
